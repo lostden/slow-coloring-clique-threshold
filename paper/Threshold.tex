@@ -1,0 +1,459 @@
+% XeLaTeX with Times New Roman, or pdfLaTeX.
+\documentclass[12pt,reqno,a4paper]{amsart}
+\usepackage{amsmath,amssymb,iftex,booktabs,pict2e}
+\usepackage[a4paper,textwidth=155mm,textheight=238mm,centering]{geometry}
+\ifXeTeX
+  \usepackage[no-math]{fontspec}
+  \IfFontExistsTF{Times New Roman}{
+    \setmainfont{Times New Roman}[SmallCapsFont={Times New Roman Bold}]}{}
+\else
+  \usepackage[T1]{fontenc}
+  \usepackage{mathptmx}
+\fi
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={A sharp threshold for minimum slow coloring of k-trees},
+ pdfauthor={Manas Agarwal (project director)},pdfsubject={Graph coloring games}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newcommand{\sm}{\smallsetminus}
+\setlength{\emergencystretch}{1.8em}
+\raggedbottom
+\allowdisplaybreaks[1]
+\begin{document}
+\title[Minimum slow coloring of $k$-trees]{A sharp threshold for minimum slow coloring of $k$-trees}
+\author[Manas Agarwal]{Manas Agarwal\quad\textnormal{(project director)}}
+\address{Independent researcher, United States}
+\email{2manasagarwal@gmail.com}
+\date{29 December 2026}
+\subjclass[2020]{Primary 05C57, Secondary 05C15, 05C35}
+\keywords{slow coloring, sum-color cost, $k$-tree, coloring game}
+\thanks{Manas Agarwal directed the project. OpenAI Codex developed the proofs,
+wrote the Lean formalization and drafted the paper. See Section~1 for details.}
+
+\newcommand{\cl}{\mathcal C}
+\newcommand{\mi}{\mu}
+\newcommand{\add}{\mathbin{\vee}}
+\newcommand{\kt}{$(h-1)$-tree}
+\begin{abstract}
+Start with a clique of order $h$ and add $c$ vertices, each on a clique
+of order $h-1$. Write $T_i=\binom{i+1}{2}$. For $c\ge5$ we prove that
+the smallest slow-coloring score among the resulting graphs is
+$T_h+T_c$ if and only if $h\ge T_{c-1}$. Above this threshold a graph
+attains the minimum exactly when its proper $h$-coloring has no class
+larger than two. Equivalently, exactly $h-c$ vertices are universal.
+It follows from a result of Gainer-Dewar and Gessel that the number
+of minimizers up to isomorphism is the number of unlabeled trees on
+$c+1$ vertices. Different color profiles can tie at the threshold.
+We also determine the minimum for $0\le c\le5$ and every $h\ge2$.
+The score formulas and structural criteria are formalized in Lean.
+\end{abstract}
+\maketitle
+
+\section{The problem}
+
+In each round Lister marks a nonempty set $M$ of uncolored vertices and
+scores $|M|$. Painter gives a new color to a nonempty independent set
+$I\subseteq M$. Lister wants the total score to be large and Painter wants
+it to be small. Write $s(G)$ for the score under optimal play. Thus
+$s(\varnothing)=0$ and, for a nonempty graph,
+\begin{equation}\label{rec}
+s(G)=\max_{\varnothing\ne M\subseteq V(G)}
+      \min_{\substack{\varnothing\ne I\subseteq M\\I\ \mathrm{independent}}}
+      \bigl(|M|+s(G-I)\bigr).
+\end{equation}
+This is the slow-coloring game of Mahoney, Puleo and West~\cite{MPW}.
+
+Fix $h=k+1\ge2$. Start with $K_h$ and add $c$ vertices one at a time.
+The earlier neighbors of each must form a clique of order $h-1$.
+This gives all $k$-trees on $h+c$ vertices. Write $\mi(h,c)$ for the
+minimum of $s$ on this class. Put $T_i=i(i+1)/2$ for $i\ge0$, and use
+$T_{-1}=0$. We have $s(K_i)=T_i$.
+
+Mahoney, Puleo and West \cite[Conjecture~1.11]{MPW} proposed the
+book $K_k\add\overline K_{c+1}$ for the minimum and the path power
+$P_{h+c}^{k}$ for the maximum. Here $\add$ joins two graphs by all
+possible edges between them. Ireland~\cite{Ir} disproved both proposals
+and asked in Question~7.2 for the minimizers. The case $k=2$ is treated
+in~\cite{Two}. We consider large $k$ relative to the number of additions.
+
+When $c\le h$, the path power has score $T_h+T_c$. Indeed, it contains
+disjoint cliques of orders $h$ and $c$, and coloring periodically with
+$h$ colors gives the matching upper bound in Lemma~\ref{upper} below.
+Graves~\cite{Gr} proved the formula for path powers of every order.
+The next result locates exactly when this value is the \emph{minimum}
+for $c\ge5$.
+
+\begin{theorem}\label{main}
+For $c\ge5$ and $h\ge2$,
+\[
+    \mi(h,c)=T_h+T_c \quad\Longleftrightarrow\quad h\ge T_{c-1}.
+\]
+Below the threshold the minimum is strictly smaller.
+Above it the minimizers are exactly the graphs whose proper $h$-coloring
+has all classes of size at most two. At the threshold every graph with
+this property still minimizes, but there can be other minimizers.
+\end{theorem}
+
+\begin{theorem}\label{small}
+For every $h\ge2$,
+\[
+\mi(h,c)=T_h+c+
+\begin{cases}
+   \min\{h-1,T_{c-1}\} & 0\le c\le4,\\
+   \min\{h,10\} & c=5.
+\end{cases}
+\]
+For $c\le4$ the same characterization of minimizers holds when
+$h-1>T_{c-1}$.
+\end{theorem}
+
+For example, take a clique with vertices $1,\ldots,h$ and add five
+independent vertices, each adjacent to every clique vertex except one.
+At $h=10$ the two lists of omissions in Table~\ref{tie} give a tie.
+The first graph then has five doubletons and five singletons. The
+second has a class of size five, one doubleton and eight singletons.
+
+\begin{table}[ht]
+\centering
+\caption{Five added vertices. The last column is the minimum.}
+\label{tie}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$h$ & Omit $1,2,3,4,5$ & Omit $1,1,1,1,2$ & $\mi(h,5)$\\
+\midrule
+10 & 70 & 70 & 70\\
+11 & 81 & 82 & 81\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Methodology}
+Manas Agarwal set the research objective and directed the project.
+OpenAI Codex (GPT-6) searched the literature, selected the question,
+developed the proofs, wrote the programs and the Lean formalization,
+and drafted the manuscript and references. The
+\href{https://github.com/lostden/slow-coloring-clique-threshold}
+{project repository} includes the proofs and two finite scoring
+algorithms. The latter were used for exploration and separate checks.
+The proofs do not depend on enumerating graphs.
+
+\section{What remains after a reply}
+
+Each new vertex has exactly one color available in a proper
+$h$-coloring. Thus such a coloring exists and is unique up to permutation.
+Call a color class \emph{large} if it has at least three vertices.
+Deleting any one whole class leaves a tree of cliques of order $h-1$.
+In the construction, each surviving new vertex loses exactly one
+earlier neighbor and the initial clique loses one vertex. We include
+$h=1$ in inductive arguments, where the graph is edgeless.
+
+\begin{lemma}\label{hit}
+If $I$ is independent, then either $I$ is a whole color class or $G-I$
+contains $K_h$.
+\end{lemma}
+\begin{proof}
+Suppose $I$ meets every $h$-clique. It meets the initial clique in
+exactly one vertex. Assume it agrees with that color class so far.
+The next vertex and its earlier neighbors form an $h$-clique. If the
+neighbors already meet $I$, the new vertex cannot belong to $I$.
+Otherwise it must. These are exactly the two rules for membership in
+the chosen color class.
+\end{proof}
+
+Work with the excess $F(G)=s(G)-|V(G)|$. A round adds $|M|-|I|$
+to the excess. Lister may ignore vertices and edges, so if a clique of
+order $h$ remains, the remaining excess is at least $T_{h-1}$.
+For the rest of this section put $R=F(G)-T_{h-1}$. Thus
+$s(G)=T_h+c+R$.
+
+\begin{lemma}\label{lower}
+If no class is large, then $R\ge\min\{h,T_{c-1}\}$. If there is
+a large class, then $R\ge h-1$. In the latter case $R\ge h$ when
+$c\ge5$ and $h\ge2$.
+\end{lemma}
+
+\begin{proof}
+First suppose no class is large. Induct on $h$. For $h=1$ we have
+$c\le1$ and the claim follows. Mark all vertices. If an $h$-clique
+survives, at least $h$ marked vertices remain. Otherwise, by
+Lemma~\ref{hit}, Painter took a whole class of size $b\in\{1,2\}$.
+The new parameters are $h-1$ and $c+1-b$. Subtracting $T_{h-1}$ gives
+\[
+ R\ge c+1-b+\min\{h-1,T_{c-b}\}.
+\]
+For $b=1$ this suffices even when $c=0$. For $b=2$ use $c\ge1$ and
+$T_{c-2}+c-1=T_{c-1}$.
+
+Now suppose a class is large. Again induct on $h$, starting at one.
+Mark an $h$-clique and one more member of the large class. If an
+$h$-clique survives, at most two marked vertices were colored and
+$R\ge h-1$. The only whole class available is a singleton. Removing it
+leaves the large class, so the excess is at least
+$h+T_{h-2}+h-2=T_{h-1}+h-1$.
+
+For the last assertion take $c\ge5$ and $h\ge2$. If only one color
+repeats, all the singleton vertices are universal since every vertex
+belongs to an $h$-clique. We have a book. Its score is
+$T_{h-1}+(c+1)+(h-1)\tau(c+1)$, where
+$\tau(a)=\max\{i:T_i\le a\}$, by \cite[Theorem~1.10]{MPW}.
+Here $\tau(c+1)\ge3$, giving $R\ge2(h-1)\ge h$.
+
+If at least two colors repeat, there is an $h$-clique $Q$ and two
+vertices $x,y$ outside it, of different colors, each adjacent to all of
+$Q$ except the vertex of its own color. Indeed, stop just before the
+first added vertex $y$ whose color differs from that of the first
+addition. So far we have a book. Extend the neighbors of $y$ to a
+clique $Q$ of order $h$ in this book, and choose $x$ from the repeated
+class outside $Q$. Every member of $Q$ has a neighbor in $\{x,y\}$.
+
+We can mark $Q,x,y$ and a third outside vertex without marking a whole
+large class. Of at least three unused vertices, at most two could
+complete one, since only the colors of $x$ and $y$ occur twice in
+$Q\cup\{x,y\}$. An independent reply has size at most three. It cannot
+take a vertex of $Q$ together with both $x$ and $y$.
+If an $h$-clique remains, this gives $R\ge h$. Otherwise a whole
+class of size at most two was taken. A large class survives, so the
+preceding bound gives
+\[
+ F(G)\ge (h+3)-2+T_{h-2}+h-2=T_{h-1}+h .
+\]
+\end{proof}
+
+\section{When Painter can save a point}
+
+We use a bound of Mahoney, Puleo and West~\cite[Lemma~2.6]{MPW}.
+We include its short proof to identify which openings could force
+equality. In this section the color classes are given in advance.
+
+\begin{lemma}\label{upper}
+Suppose a proper coloring has $a$ nonempty classes, each of size at
+most two, with $b$ pairs. Then $s(G)\le T_a+T_b$.
+Suppose $a,b\ge2$ and a proper subset $M$ of the vertices forces this
+score as a first mark. Then $|M|\le a$, the set $M$ is not independent,
+and one of the following holds.
+\begin{enumerate}
+\item A singleton is marked.
+\item $|M|=b$ and exactly one member of each pair is marked.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Induct on the number of vertices, the empty case being immediate.
+If both members of a pair are marked, color them. The bound drops by
+$a+b$, which pays for every mark and gives a strict saving if any
+vertex was unmarked. Otherwise $|M|\le a$. If a singleton is marked,
+color it and the bound drops by $a$. In the remaining case $|M|\le b$.
+Coloring any marked vertex changes a pair to a singleton and the
+bound drops by $b$. These are the claimed restrictions on the mark
+size. In either of the last two cases equality requires at least
+two marks when $a,b\ge2$. If $M$ were independent, Painter could take
+all of it. Removing even one extra vertex lowers the remaining score
+by at least one since the excess is monotone.
+\end{proof}
+
+Let $Q$ be a clique of order $q$ and $L$ an independent set of order
+$l$, disjoint from $Q$. Give every vertex of $L$ a different partner
+in $Q$ and omit the edge to this partner. Keep all other edges between
+$L$ and $Q$. This is a \kt{} with $h=q$ and $c=l$. To analyze play
+after some partners are removed, we allow $m$ vertices of $L$ to
+have no partner and to see every vertex of $Q$. The remaining $l-m$
+vertices of $L$ still have distinct partners in $Q$. Write
+$D(q,l,m)$ for this graph, where $l-m\le q$.
+
+\begin{lemma}\label{lost}
+If $l\ge3$ and $m=1$ or $2$, then
+\[
+ s(D(q,l,m))<T_{q+1}+T_{l-1}.
+\]
+\end{lemma}
+
+\begin{proof}
+Induct on $q+l$. Choose one vertex of $L$ without a partner and add it
+to the clique as a color representative. If $m=2$, pair it with the
+other such vertex. Along with the original pairs this gives $q+1$
+classes and $l-1$ pairs. Both numbers are at least two.
+
+Suppose a mark forces equality. Marking everything would allow Painter
+to take $L$ and leave $K_q$, for a total of $q+l+T_q$, strictly below
+the bound since $l\le T_{l-1}$. Lemma~\ref{upper} now gives at most
+$q+1$ marks, including a vertex of $Q$ since $L$ is independent.
+
+For $m=1$ take any marked vertex of $Q$. Its removal leaves one or
+two vertices of $L$ without partners. By induction the remaining score
+is strictly below $T_q+T_{l-1}$, a contradiction. For $m=2$ the same
+argument works if a singleton is marked, since every singleton is a
+vertex of $Q$ with no partner.
+
+In the remaining case there are $l-1$ marks, one on the pair formed
+by the two vertices without partners. If $l\ge4$, color that marked
+vertex. The result with $l-1$ vertices in $L$ and $m=1$ pays strictly
+less than $T_{q+1}+T_{l-2}$, as required. Finally, if $l=3$, color a
+marked vertex of $Q$. The remainder is a subgraph of
+$K_{q-1}\add\overline K_3$, worth $T_{q+1}$ by the book formula.
+Adding two marks still gives less than $T_{q+1}+T_2$.
+\end{proof}
+
+\begin{lemma}\label{sharp}
+For $4\le c\le h<T_{c-1}$,
+\[
+      s(D(h,c,0))<T_h+T_c .
+\]
+\end{lemma}
+
+\begin{proof}
+Fix $c$ and induct on $h$, starting at $h=c$. Suppose the bound of
+Lemma~\ref{upper} can be forced. If everything is marked, color $L$.
+The total is $h+c+T_h<T_h+T_c$. If a singleton is marked, there are at
+most $h$ marks and $h>c$. Color the singleton and use induction on
+$D(h-1,c,0)$. Otherwise there must be $c$ marks, including a vertex
+of $Q$. Color that vertex. It had a partner, so Lemma~\ref{lost} bounds
+the remaining score strictly below $T_h+T_{c-1}$. This excludes the
+last possible opening.
+\end{proof}
+
+\section{Proofs of the theorems}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Suppose $c\ge5$ and $h\ge T_{c-1}$. Lemma~\ref{lower} gives
+$s(G)\ge T_h+c+T_{c-1}=T_h+T_c$ for every graph under consideration.
+Since $h\ge c$, the graph $D(h,c,0)$ exists. Here and for every graph
+with all classes of size at most two, Lemma~\ref{upper} gives the reverse
+inequality. If $h>T_{c-1}$ and some class is large, the lower bound
+is strict.
+
+Now let $h<T_{c-1}$. When $h\ge c$, use Lemma~\ref{sharp}.
+For $h<c$, use the book. In the notation of Lemma~\ref{lower}, it has
+\[
+ R=(h-1)(\tau(c+1)-1)
+ \le (c-2)\lfloor c/2\rfloor<T_{c-1}.
+\]
+Indeed, $T_{\lfloor c/2\rfloor+2}>c+1$.
+
+For the possible tie, Ireland's graph $L_{k,3}$~\cite[Theorem~1.4]{Ir}
+is the graph with omissions $1,1,1,1,2$ in Table~\ref{tie}.
+To see this, start with a book on a spine of $h-1$ vertices and
+five pages. Promote one page to the starting clique as vertex $1$.
+The other four miss vertex $1$. The last addition is adjacent to
+vertex $1$ and misses vertex $2$ of the spine. Ireland's formula gives
+$s=T_h+5+h$. At $h=10$ this is $T_h+T_5$, attained with a class
+of size five.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{small}]
+For $c\le4$, Lemma~\ref{lower} gives $R\ge\min\{h-1,T_{c-1}\}$.
+The book has $R\le h-1$, since $\tau(c+1)\le2$.
+When $h-1\ge T_{c-1}$ we have $h\ge c$, so $D(h,c,0)$ gives
+$R\le T_{c-1}$. A strict inequality $h-1>T_{c-1}$ excludes
+every large class by Lemma~\ref{lower}, and every other graph
+attains equality by Lemma~\ref{upper}.
+
+For $c=5$, Lemma~\ref{lower} gives $R\ge\min\{h,10\}$. At $h\ge10$
+apply Theorem~\ref{main}. For $3\le h<10$ the graph $L_{h-1,3}$
+just described has $R=h$. At $h=2$ the book is a star with six
+leaves and has $R=2$.
+\end{proof}
+
+\section{Recognizing and counting the minimizers}
+
+A vertex is universal if it is adjacent to every other vertex.
+In our graphs the universal vertices are exactly the singleton color
+classes. Indeed, each vertex lies in an $h$-clique, so a singleton
+must be adjacent to every other vertex. The converse holds in any
+proper coloring. Of the $h$ classes at most $c$ can repeat, with
+equality exactly when every class has size at most two. Thus checking
+degrees suffices in the strict ranges of Theorems~\ref{main} and~\ref{small}.
+
+\begin{corollary}\label{count}
+Suppose $c\ge5$ and $h>T_{c-1}$. The minimizers are precisely the
+joins of $K_{h-c}$ with a $(c-1)$-tree on $2c$ vertices having no
+universal vertex. Up to isomorphism, there are as many minimizers as
+ordinary trees on $c+1$ vertices.
+\end{corollary}
+\begin{proof}
+A minimizer has exactly $h-c$ universal vertices. Deleting each such
+singleton reduces the clique order by one. No further vertex becomes
+universal since each nonneighbor is still present. Conversely, adjoining
+a universal vertex increases the clique order by one. Simply put it
+in the first clique and in each attachment clique. Thus every indicated
+join is an $(h-1)$-tree with exactly $h-c$ universal vertices, as desired.
+
+Let $K_{n,j}$ in this paragraph denote the number of unlabeled
+$j$-trees on $n+j$ vertices, as in Gainer-Dewar and Gessel~\cite{GG}.
+Adding a universal vertex gives an injection on isomorphism classes
+from $(j-1)$-trees to $j$-trees at fixed $n$. The image consists of
+all $j$-trees with a universal vertex, since one may delete any such
+vertex and all choices are equivalent under automorphisms. The
+structural description therefore gives, with $n=c+1$,
+\[
+ \#\{\text{minimizers up to isomorphism}\}
+       =K_{n,n-2}-K_{n,n-3}=K_{n-1,1}.
+\]
+The second equality is Proposition~4 of~\cite{GG}. The last number
+counts ordinary trees on $n$ vertices.
+\end{proof}
+
+For a direct picture of the correspondence in~\cite{GG}, begin with
+an ordinary tree on $c+1$ nodes. Each edge determines two vertices
+of the smaller graph, one for each component of the tree cut at that
+edge. Make vertices adjacent when their components intersect. Each
+node gives a clique of order $c$, by choosing the component on its
+side of each edge. Walking outward from a root changes one choice
+per edge, introducing a new vertex adjacent to exactly the other
+$c-1$ vertices of the new clique among those seen so far. The two
+components at an edge are disjoint, so no vertex is universal. A path
+and a star on the same number of nodes already give two different
+minimizers after the universal vertices are adjoined.
+
+\section{Scope and verification}
+
+The general minimum for $c\ge6$ and $h<T_{c-1}$ remains undetermined
+by these results, as does the full list of minimizers at the threshold.
+
+The Lean project defines a position on a finite set and checks the
+equivalence of its strategy formulation with~\eqref{rec}. The main
+declarations in the namespace \texttt{Dense} are
+\texttt{threshold\_iff}, \texttt{minimizing\_trees},
+\texttt{small\_minimum}, \texttt{five\_minimum} and
+\texttt{boundary\_tie}. The code also verifies the book estimates used
+here and the needed case of Ireland's construction.
+The degree and join tests are \texttt{count\_criterion} and
+\texttt{core\_criterion}. The isomorphism count and tree illustration
+are informal consequences using~\cite{GG}.
+The solution builds with Lean 4.35.0 and the matching Mathlib release.
+Its public theorems use only propositional extensionality, classical
+choice and quotient soundness among the standard axioms.
+
+\begin{thebibliography}{9}
+
+\bibitem{Two}
+M.~Agarwal (project director), \emph{The minimum slow-coloring score of a
+$2$-tree}, preprint and Lean formalization, 2026.
+\href{https://github.com/lostden/slow-coloring-two-trees/releases/tag/v1.0.0}{Version 1.0.0}.
+
+\bibitem{GG}
+A.~Gainer-Dewar and I.~M.~Gessel, Counting unlabeled $k$-trees,
+\emph{J. Combin. Theory Ser. A} \textbf{126} (2014), 177--193.
+\href{https://doi.org/10.1016/j.jcta.2014.05.002}{doi:10.1016/j.jcta.2014.05.002}.
+Numbering follows \href{https://arxiv.org/abs/1309.1429}{arXiv:1309.1429}.
+
+\bibitem{Gr}
+J.~Graves, \emph{The Slow-Coloring Game on Path Power Graphs},
+master's thesis, Auburn University, 2022.
+\href{https://etd.auburn.edu/handle/10415/8443}{Auburn University Libraries}.
+
+\bibitem{Ir}
+D.~Ireland, \emph{Slow coloring of $k$-trees and of claw-free graphs},
+2026. \href{https://hexagonmath.org/2612.07336}{Hexagon 2612.07336}.
+\href{https://github.com/dylanireland/slow-coloring-k-trees/blob/c88435031cfe20d1ff9ea1686033e8ff8d42e32e/paper.tex}{Source consulted}.
+
+\bibitem{MPW}
+T.~Mahoney, G.~J.~Puleo and D.~B.~West, Online sum-paintability:
+the slow-coloring game, \emph{Discrete Math.} \textbf{341} (2018),
+1084--1093. \href{https://doi.org/10.1016/j.disc.2018.01.001}{doi:10.1016/j.disc.2018.01.001}.
+Numbering follows \href{https://arxiv.org/abs/1507.06513v2}{arXiv:1507.06513v2}.
+
+\end{thebibliography}
+\end{document}

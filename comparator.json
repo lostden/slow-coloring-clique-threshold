@@ -1,0 +1,27 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "DenseTrees.Core",
+  "theorem_names": [
+    "Dense.exists_score",
+    "Dense.recurrence",
+    "Dense.KTree.colouring",
+    "Dense.Price.paired",
+    "Dense.Frame.paired_lower",
+    "Dense.Frame.long_lower",
+    "Dense.Frame.large",
+    "Dense.split_below",
+    "Dense.threshold_iff",
+    "Dense.minimizing_trees",
+    "Dense.small_minimum",
+    "Dense.five_minimum",
+    "Dense.boundary_tie",
+    "Dense.count_criterion",
+    "Dense.core_criterion"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

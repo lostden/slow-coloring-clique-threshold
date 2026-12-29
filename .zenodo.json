@@ -1,0 +1,22 @@
+{
+  "title": "A sharp threshold for minimum slow coloring of k-trees",
+  "upload_type": "software",
+  "creators": [
+    {
+      "name": "Agarwal, Manas",
+      "affiliation": "Independent researcher, United States",
+      "orcid": "0009-0008-1841-3619"
+    }
+  ],
+  "description": "<p>With c at least five vertices added to a starting clique of order h, the minimum slow-coloring score is T_h+T_c exactly when h is at least T_(c−1). Here T_i denotes the i-th triangular number. Above this threshold the minimizing trees are precisely those whose h-coloring has all classes of size at most two. Exact formulas also hold for up to five additions.</p><p>Manas Agarwal directed the project. OpenAI Codex developed the results, wrote the code and Lean proofs, and drafted the manuscript.</p>",
+  "license": "Apache-2.0",
+  "keywords": [
+    "lean4",
+    "slow-coloring",
+    "combinatorial-games",
+    "k-trees",
+    "mathlib",
+    "graph-theory"
+  ],
+  "version": "1.0.0"
+}

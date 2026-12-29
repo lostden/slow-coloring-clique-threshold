@@ -1,0 +1,135 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "A sharp threshold for minimum slow coloring of k-trees"
+  description: >-
+    For c at least five additions to a starting clique on h vertices, the
+    minimum slow-coloring score of an (h-1)-tree is T_h + T_c if and only if
+    h is at least T_(c-1), where T_i is the i-th triangular number. Above that
+    threshold the minimizers are exactly the trees with h-c universal vertices.
+    We also determine the minimum for zero through five additions for every
+    h at least two. A nontrivial tie occurs at c = 5, h = 10.
+  authors: ["Manas Agarwal"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["Manas Agarwal"]
+
+classification:
+  arxiv: ["math.CO"]
+  msc2020: ["05C57", "05C15", "05C35"]
+
+sources:
+  - title: "A sharp threshold for minimum slow coloring of k-trees"
+    authors: ["Manas Agarwal"]
+    type: paper
+    id: "https://github.com/lostden/slow-coloring-clique-threshold/blob/main/paper/Threshold.tex"
+    location: "Theorems 1 and 2 and the structural part of Corollary 8"
+    relationship: formalizes
+    note: >-
+      Companion manuscript prepared in this project. The threshold, the color
+      and degree tests for minimizers and the small parameter formulas are the
+      subject of the project. See automation for the division of work.
+  - title: "Slow coloring of k-trees and of claw-free graphs"
+    authors: ["Dylan Ireland"]
+    type: paper
+    id: "https://hexagonmath.org/2612.07336"
+    location: "Question 7.2 and Theorem 1.4"
+    relationship: adapts
+    note: >-
+      Addresses the minimum question for the stated regimes. The case with
+      five additions uses Ireland's construction with parameter 3. The needed
+      bound is proved directly. Source version consulted at
+      https://github.com/dylanireland/slow-coloring-k-trees/blob/c88435031cfe20d1ff9ea1686033e8ff8d42e32e/paper.tex
+  - title: "Online Paintability: The Slow-Coloring Game"
+    authors: ["Thomas Mahoney", "Gregory J. Puleo", "Douglas B. West"]
+    id: "https://arxiv.org/abs/1507.06513v2"
+    type: paper
+    location: "Definition, Lemma 2.6, Theorem 1.10 and Conjecture 1.11"
+    relationship: adapts
+    note: "The paired upper bound is sharpened to restrict openings. Only the needed book bounds are proved."
+  - title: "The minimum slow-coloring score of a 2-tree"
+    authors: ["Manas Agarwal"]
+    id: "https://github.com/lostden/slow-coloring-two-trees/releases/tag/v1.0.0"
+    type: paper
+    relationship: adapts
+    note: >-
+      Companion project directed by Manas Agarwal. Portions of the Lean treatment
+      of the game, isolated vertices and books were adapted under Apache-2.0.
+  - title: "The Slow-Coloring Game on Path Power Graphs"
+    authors: ["J. Graves"]
+    id: "https://etd.auburn.edu/handle/10415/8443"
+    type: paper
+    relationship: background
+    note: "The general formula for path powers is background only."
+  - title: "Counting unlabeled k-trees"
+    authors: ["Andrew Gainer-Dewar", "Ira M. Gessel"]
+    id: "https://doi.org/10.1016/j.jcta.2014.05.002"
+    type: paper
+    location: "Proposition 4 of arXiv:1309.1429"
+    relationship: background
+    note: "External identity used in the informal enumeration, outside Lean."
+
+status:
+  scope: >-
+    The game recurrence, structural lemmas, upper and lower bounds, threshold
+    including strictness below it, small-parameter formulas, boundary tie,
+    degree test and structural reduction are proved. The unlabeled count using
+    Gainer-Dewar and Gessel and the illustrative tree correspondence are informal.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["GPT-6"]
+      framework: "OpenAI Codex"
+      prompting_notes: >-
+        Manas Agarwal commissioned research with proofs, Lean verification,
+        manuscript preparation and dissemination. Codex selected the question.
+      tool_setup: >-
+        Literature searches, Lean 4, Mathlib, Lake, kernel replay, LaTeX and
+        separate finite minimax computations.
+  notes: >-
+    Manas Agarwal directed the project. OpenAI Codex developed the arguments,
+    wrote the code and Lean proofs, and drafted the manuscript. The fifteen
+    intentional statement holes in the independent Challenge.lean are excluded
+    from the solution counts.
+
+fidelity:
+  divergences: >-
+    Induced positions on finite sets are used. Win measures excess over the
+    vertex count. Price, Exact and Minimum use total score. KTree is indexed by
+    clique order h = k+1, and t is the paper's c. Minimum combines a universal
+    lower bound in the base universe with an explicit upper witness on natural
+    labels. The stronger pointwise bounds hold on arbitrary universes.
+    The value tri (t-1) is zero when t is zero, matching the paper's convention.
+
+review:
+  status: "self-assessed"
+  reviewers: []
+  notes: >-
+    Codex checked the statements against the manuscript, compared the printed
+    declaration types in two independent Lean sessions, audited axiom dependencies
+    and ran numerical checks. No independent human review is claimed.
+
+alignment:
+  namespace: "Dense"
+  statements:
+    - {source: "Game convention", lean: "Dense.exists_score", module: "DenseTrees.GameValue", status: "proved"}
+    - {source: "Equation (1)", lean: "Dense.recurrence", module: "DenseTrees.GameValue", status: "proved"}
+    - {source: "Section 2", lean: "Dense.KTree.colouring", module: "DenseTrees.Colour", status: "proved"}
+    - {source: "The paired upper bound", lean: "Dense.Price.paired", module: "DenseTrees.Paired", status: "proved"}
+    - {source: "The paired lower bound", lean: "Dense.Frame.paired_lower", module: "DenseTrees.Short", status: "proved"}
+    - {source: "The large-class lower bound", lean: "Dense.Frame.long_lower", module: "DenseTrees.Long", status: "proved"}
+    - {source: "The strengthened lower bound", lean: "Dense.Frame.large", module: "DenseTrees.Boundary", status: "proved"}
+    - {source: "Strictness below the threshold", lean: "Dense.split_below", module: "DenseTrees.Fan", status: "proved"}
+    - {source: "Theorem 1", lean: "Dense.threshold_iff", module: "DenseTrees.Threshold", status: "proved"}
+    - {source: "Theorem 1 and Section 5", lean: "Dense.minimizing_trees", module: "DenseTrees.Threshold", status: "proved"}
+    - {source: "Theorem 2", lean: "Dense.small_minimum", module: "DenseTrees.Threshold", status: "proved"}
+    - {source: "Theorem 2", lean: "Dense.five_minimum", module: "DenseTrees.Five", status: "proved"}
+    - {source: "Theorem 1", lean: "Dense.boundary_tie", module: "DenseTrees.Five", status: "proved"}
+    - {source: "Section 5, degree criterion", lean: "Dense.count_criterion", module: "DenseTrees.Universal", status: "proved"}
+    - {source: "Section 5, structural characterization", lean: "Dense.core_criterion", module: "DenseTrees.Core", status: "proved"}
+
+acknowledgements: "Lean and Mathlib"
